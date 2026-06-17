@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>30–60 Day Plan Tracker</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.x/dist/tabler-icons.min.css">
+<style>
+:root {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f5f5f3;
+  --bg-tertiary: #eeede9;
+  --text-primary: #1a1a18;
+  --text-secondary: #5f5e5a;
+  --text-tertiary: #888780;
+  --border-light: rgba(0,0,0,0.12);
+  --border-mid: rgba(0,0,0,0.2);
+  --blue: #378ADD;
+  --blue-bg: #E6F1FB;
+  --blue-text: #185FA5;
+  --green: #639922;
+  --green-bg: #EAF3DE;
+  --green-text: #3B6D11;
+  --red: #E24B4A;
+  --red-bg: #FCEBEB;
+  --red-text: #A32D2D;
+  --orange: #D85A30;
+  --gray: #B4B2A9;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow: 0 1px 4px rgba(0,0,0,0.08), 0 0 0 0.5px rgba(0,0,0,0.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-primary: #1c1c1a;
+    --bg-secondary: #252523;
+    --bg-tertiary: #2e2e2b;
+    --text-primary: #f0efeb;
+    --text-secondary: #b4b2a9;
+    --text-tertiary: #888780;
+    --border-light: rgba(255,255,255,0.1);
+    --border-mid: rgba(255,255,255,0.18);
+    --shadow: 0 1px 4px rgba(0,0,0,0.3), 0 0 0 0.5px rgba(255,255,255,0.06);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;color:var(--text-primary);background:var(--bg-tertiary);min-height:100vh}
+.app{max-width:1100px;margin:0 auto;padding:1.25rem 1rem 3rem}
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:10px}
+.app-title{font-size:20px;font-weight:600;display:flex;align-items:center;gap:8px}
+.horizon-toggle{display:flex;gap:3px;background:var(--bg-secondary);padding:3px;border-radius:var(--radius-md);border:0.5px solid var(--border-light)}
+.horizon-btn{padding:5px 14px;border:none;background:transparent;border-radius:5px;font-size:12px;cursor:pointer;color:var(--text-secondary);font-family:inherit;transition:all .15s}
+.horizon-btn.active{background:var(--bg-primary);color:var(--text-primary);font-weight:500;box-shadow:var(--shadow)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:1rem}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-secondary)}
+.legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:1.25rem}
+.stat-card{background:var(--bg-primary);border-radius:var(--radius-md);padding:.75rem 1rem;box-shadow:var(--shadow)}
+.stat-label{font-size:10px;color:var(--text-secondary);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px;font-weight:500}
+.stat-value{font-size:22px;font-weight:600}
+.stat-sub{font-size:10px;color:var(--text-tertiary);margin-top:2px}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:12px}
+.cat-card{background:var(--bg-primary);border-radius:var(--radius-lg);box-shadow:var(--shadow);overflow:hidden}
+.cat-header{padding:.7rem 1rem;display:flex;align-items:center;justify-content:space-between;border-bottom:0.5px solid var(--border-light)}
+.cat-title-row{display:flex;align-items:center;gap:8px}
+.cat-name{font-size:13px;font-weight:600}
+.cat-count{font-size:10px;color:var(--text-tertiary)}
+.cat-progress-wrap{display:flex;align-items:center;gap:8px}
+.cat-pct{font-size:11px;color:var(--text-secondary);min-width:28px;text-align:right}
+.mini-bar{width:60px;height:5px;background:var(--bg-secondary);border-radius:3px;overflow:hidden}
+.mini-bar-fill{height:100%;border-radius:3px;transition:width .4s}
+.task-list{padding:.25rem 0}
+.task-row{padding:.45rem 1rem;cursor:pointer;border-bottom:0.5px solid var(--border-light);transition:background .12s}
+.task-row:last-child{border-bottom:none}
+.task-row:hover{background:var(--bg-secondary)}
+.task-main{display:flex;align-items:center;gap:8px}
+.status-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;border:1.5px solid transparent}
+.task-name{flex:1;font-size:12px;line-height:1.35}
+.task-meta{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.task-date{font-size:10px;color:var(--text-tertiary)}
+.pct-badge{font-size:10px;padding:1px 5px;border-radius:4px;font-weight:500}
+.overdue-badge{font-size:10px;padding:1px 5px;border-radius:4px;background:var(--red-bg);color:var(--red-text);font-weight:500}
+.task-indicators{display:flex;align-items:center;gap:6px;margin-top:3px;padding-left:17px}
+.indicator{font-size:10px;color:var(--text-tertiary);display:flex;align-items:center;gap:2px}
+.sub-prog{flex:1;max-width:60px;height:3px;background:var(--bg-secondary);border-radius:2px;overflow:hidden}
+.sub-prog-fill{height:100%;border-radius:2px}
+.more-btn,.add-btn{width:100%;padding:.38rem 1rem;background:none;border:none;border-top:0.5px solid var(--border-light);font-size:11px;color:var(--text-secondary);cursor:pointer;text-align:left;font-family:inherit;display:flex;align-items:center;gap:4px;transition:background .12s}
+.more-btn:hover,.add-btn:hover{background:var(--bg-secondary);color:var(--text-primary)}
+.inline-add-form{border-top:0.5px solid var(--border-light);padding:.7rem 1rem;background:var(--bg-secondary)}
+.inline-add-form input[type=text],.inline-add-form input[type=date]{width:100%;padding:6px 9px;font-size:12px;border-radius:var(--radius-sm);border:0.5px solid var(--border-mid);background:var(--bg-primary);color:var(--text-primary);font-family:inherit;outline:none;margin-bottom:6px}
+.inline-add-form input:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(55,138,221,.12)}
+.inline-add-row{display:flex;gap:6px;margin-top:2px}
+.btn-add-confirm{flex:1;padding:6px;background:var(--blue);color:#fff;border:none;border-radius:var(--radius-sm);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn-add-confirm:hover{opacity:.88}
+.btn-add-cancel{padding:6px 12px;background:none;border:0.5px solid var(--border-mid);border-radius:var(--radius-sm);font-size:12px;cursor:pointer;color:var(--text-secondary);font-family:inherit}
+.btn-add-cancel:hover{background:var(--bg-primary)}
+.empty-cat{padding:.75rem 1rem;font-size:11px;color:var(--text-tertiary)}
+
+/* Modal overlay — normal flow faux-viewport */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:200;padding:1rem}
+.modal{background:var(--bg-primary);border-radius:var(--radius-lg);width:100%;max-width:460px;max-height:90vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.18)}
+.modal-header{padding:.9rem 1.1rem;border-bottom:0.5px solid var(--border-light);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg-primary);z-index:1}
+.modal-title{font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px}
+.modal-close{background:none;border:none;cursor:pointer;font-size:22px;color:var(--text-secondary);line-height:1;padding:0 2px;font-family:inherit}
+.modal-close:hover{color:var(--text-primary)}
+.task-heading{padding:.6rem 1.1rem;border-bottom:0.5px solid var(--border-light);font-size:13px;font-weight:500;display:flex;align-items:center;gap:7px}
+.modal-tabs{display:flex;border-bottom:0.5px solid var(--border-light)}
+.m-tab{flex:1;padding:.55rem;text-align:center;font-size:12px;cursor:pointer;color:var(--text-secondary);background:none;border:none;font-family:inherit;border-bottom:2px solid transparent;transition:all .15s}
+.m-tab.active{color:var(--text-primary);font-weight:600;border-bottom-color:var(--blue)}
+.modal-body{padding:1rem 1.1rem}
+.field-label{font-size:10px;color:var(--text-secondary);margin-bottom:4px;display:block;text-transform:uppercase;letter-spacing:.4px;font-weight:500}
+.field-row{margin-bottom:.9rem}
+.field-row input[type=text],.field-row input[type=date],.field-row textarea{width:100%;padding:7px 10px;font-size:12px;border-radius:var(--radius-sm);border:0.5px solid var(--border-mid);background:var(--bg-secondary);color:var(--text-primary);font-family:inherit;outline:none}
+.field-row input:focus,.field-row textarea:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(55,138,221,.15)}
+.field-row textarea{resize:vertical;min-height:64px;line-height:1.5}
+.status-picker{display:flex;gap:5px;flex-wrap:wrap}
+.status-opt{padding:4px 9px;border-radius:var(--radius-sm);border:0.5px solid var(--border-mid);font-size:11px;cursor:pointer;background:var(--bg-secondary);color:var(--text-secondary);font-family:inherit;transition:all .12s}
+.status-opt.sel{font-weight:600}
+.slider-row{display:flex;align-items:center;gap:10px}
+.slider-row input[type=range]{flex:1;accent-color:var(--blue)}
+.slider-val{font-size:13px;font-weight:600;min-width:34px;color:var(--blue)}
+.modal-actions{display:flex;gap:8px;margin-top:1.1rem}
+.btn-save{flex:1;padding:7px;background:var(--blue);color:#fff;border:none;border-radius:var(--radius-sm);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:4px}
+.btn-save:hover{opacity:.9}
+.btn-cancel{padding:7px 14px;background:none;border:0.5px solid var(--border-mid);border-radius:var(--radius-sm);font-size:12px;cursor:pointer;color:var(--text-secondary);font-family:inherit}
+.btn-del{padding:7px 10px;background:none;border:0.5px solid var(--red);border-radius:var(--radius-sm);font-size:12px;cursor:pointer;color:var(--red);font-family:inherit}
+.btn-del:hover{background:var(--red-bg)}
+.sub-items-list{margin-bottom:.75rem}
+.sub-item-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:0.5px solid var(--border-light)}
+.sub-item-row:last-child{border-bottom:none}
+.sub-check{width:15px;height:15px;cursor:pointer;flex-shrink:0;accent-color:var(--green)}
+.sub-item-name{flex:1;font-size:12px;line-height:1.4}
+.sub-item-name.done-sub{text-decoration:line-through;color:var(--text-tertiary)}
+.sub-del-btn{background:none;border:none;cursor:pointer;color:var(--text-tertiary);font-size:15px;padding:0 2px;line-height:1;font-family:inherit}
+.sub-del-btn:hover{color:var(--red)}
+.add-sub-row{display:flex;gap:6px;margin-top:.6rem}
+.add-sub-row input{flex:1;padding:6px 9px;font-size:12px;border-radius:var(--radius-sm);border:0.5px solid var(--border-mid);background:var(--bg-secondary);color:var(--text-primary);font-family:inherit;outline:none}
+.add-sub-row input:focus{border-color:var(--blue)}
+.add-sub-btn,.post-btn{padding:6px 12px;background:none;border:0.5px solid var(--border-mid);border-radius:var(--radius-sm);font-size:12px;cursor:pointer;color:var(--text-secondary);font-family:inherit;white-space:nowrap}
+.add-sub-btn:hover,.post-btn:hover{background:var(--bg-secondary);color:var(--text-primary)}
+.comments-list{margin-bottom:.75rem;max-height:220px;overflow-y:auto}
+.comment-item{padding:.6rem .8rem;background:var(--bg-secondary);border-radius:var(--radius-sm);margin-bottom:.4rem}
+.comment-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px}
+.comment-time{font-size:10px;color:var(--text-tertiary)}
+.comment-text{font-size:12px;line-height:1.5;color:var(--text-primary)}
+.comment-del{background:none;border:none;cursor:pointer;color:var(--text-tertiary);font-size:13px;padding:0;font-family:inherit}
+.comment-del:hover{color:var(--red)}
+.add-comment-row{display:flex;gap:6px;align-items:flex-end}
+.add-comment-row textarea{flex:1;padding:6px 9px;font-size:12px;border-radius:var(--radius-sm);border:0.5px solid var(--border-mid);background:var(--bg-secondary);color:var(--text-primary);font-family:inherit;resize:none;height:60px;line-height:1.4;outline:none}
+.add-comment-row textarea:focus{border-color:var(--blue)}
+.post-btn{height:38px;display:flex;align-items:center;gap:4px}
+.empty-state{font-size:12px;color:var(--text-tertiary);padding:.4rem 0;font-style:italic}
+.sub-summary{font-size:11px;color:var(--text-secondary);margin-bottom:.6rem}
+</style>
+</head>
+<body>
+
+<div class="app" id="app"></div>
+
+<script>
+const STATUS_CFG={
+  'not-started':{label:'Not started',color:'#B4B2A9'},
+  'in-progress':{label:'In progress',color:'#378ADD'},
+  'done':{label:'Done',color:'#639922'},
+  'at-risk':{label:'At risk',color:'#E24B4A'},
+  'blocked':{label:'Blocked',color:'#D85A30'},
+};
+const today=new Date();today.setHours(0,0,0,0);
+function addDays(d,n){const r=new Date(d);r.setDate(r.getDate()+n);return r}
+function fmt(d){return d.toISOString().slice(0,10)}
+function fmtDate(s){return new Date(s+' ').toLocaleDateString('en-IN',{day:'numeric',month:'short'})}
+function fmtTime(ts){return new Date(ts).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+function isInH(due){return (new Date(due+' ')-today)/86400000<=horizon}
+function isOver(due){return new Date(due+' ')<today}
+
+function makeTask(name,days){return{id:uid(),name,status:'not-started',pct:0,due:fmt(addDays(today,days)),subs:[],comments:[]}}
+
+const RAW=[
+  {cat:'Delivery',icon:'ti-truck-delivery',tasks:[
+    makeTask('SOW & milestone review',7),makeTask('Kickoff deck',10),
+    makeTask('Backlog management (JIRA/ADO)',14),makeTask('Dashboard (JIRA/ADO)',18),
+    makeTask('Risk management (RAID)',21),makeTask('Budget management (Planned vs Actual)',25),
+    makeTask('Overall status',28),makeTask('Leave planner',30),
+    makeTask('Weekly status reports',35),makeTask('Customer feedback',40),
+    makeTask('Retrospective',45),makeTask('Rewards & recognition',50),
+    makeTask('Goals',55),makeTask('Communication plan',30),
+    makeTask('Learning + KB',60),makeTask('Sample assets (demo, case studies, one-pager)',60),
+  ]},
+  {cat:'Pursuit',icon:'ti-target',tasks:[
+    makeTask('Current pursuit understanding',5),makeTask('Daily governance setup',7),
+    makeTask('ADO tracker setup',10),makeTask('Dashboard setup',14),
+    makeTask('Pursuit flow',20),makeTask('Templates (NDA, MSA, SOW, Estimations)',25),
+    makeTask('Handover document (Pursuit to Delivery)',30),makeTask('Bi-weekly status',14),
+    makeTask('Staff aug — full process (Air India)',45),
+  ]},
+  {cat:'Process',icon:'ti-settings-2',tasks:[
+    makeTask('Project audit',15),makeTask('Retrospective',30),
+    makeTask('Timesheet process',10),makeTask('Leave approval process',10),
+    makeTask('Project delivery process',20),
+  ]},
+  {cat:'People',icon:'ti-users',tasks:[
+    makeTask('1-1 connects (growth & issues)',7),makeTask('Rewards & recognition',30),
+    makeTask('Certifications tracker',45),makeTask('Upskilling — courses',50),
+    makeTask('Tech talks',55),
+  ]},
+  {cat:'Initiatives',icon:'ti-rocket',tasks:[
+    makeTask('Project management tool',20),makeTask('Status report template',25),
+    makeTask('Dashboards (TBS, Revenue etc.)',35),makeTask('Goals/appraisal management',40),
+    makeTask('Leave management',45),makeTask('Enterprise MAS — POC & demo',60),
+  ]},
+];
+
+let data=JSON.parse(localStorage.getItem('ddtracker3')||'null')||RAW;
+let horizon=60;
+let expanded={};
+let modal=null;
+let activeTab='details';
+let addingTask=null;
+
+function save(){try{localStorage.setItem('ddtracker3',JSON.stringify(data));}catch(e){}}
+function findTask(ci,ti){return data[ci].tasks[ti]}
+
+function catStats(tasks){
+  const vis=tasks.filter(t=>isInH(t.due));
+  if(!vis.length)return{pct:0,done:0,total:0};
+  return{
+    pct:Math.round(vis.reduce((a,t)=>a+t.pct,0)/vis.length),
+    done:vis.filter(t=>t.status==='done').length,
+    total:vis.length
+  };
+}
+
+function globalStats(){
+  const all=data.flatMap(c=>c.tasks).filter(t=>isInH(t.due));
+  const total=all.length;
+  const done=all.filter(t=>t.status==='done').length;
+  const inp=all.filter(t=>t.status==='in-progress').length;
+  const atrisk=all.filter(t=>t.status==='at-risk'||t.status==='blocked').length;
+  const overdue=all.filter(t=>isOver(t.due)&&t.status!=='done').length;
+  const avgPct=total?Math.round(all.reduce((a,t)=>a+t.pct,0)/total):0;
+  return{total,done,inp,atrisk,overdue,avgPct};
+}
+
+function renderApp(){
+  const s=globalStats();
+  const el=document.getElementById('app');
+
+  const topBar=`<div class="top-bar">
+    <div class="app-title"><i class="ti ti-layout-dashboard" aria-hidden="true" style="font-size:20px;color:#378ADD"></i>30–60 day plan tracker</div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="font-size:11px;color:var(--text-secondary)">Horizon:</span>
+      <div class="horizon-toggle">
+        <button class="horizon-btn ${horizon===30?'active':''}" onclick="setH(30)">30 days</button>
+        <button class="horizon-btn ${horizon===60?'active':''}" onclick="setH(60)">60 days</button>
+      </div>
+    </div>
+  </div>`;
+
+  const legend=`<div class="legend">${Object.entries(STATUS_CFG).map(([k,v])=>`<div class="legend-item"><div class="legend-dot" style="background:${v.color}"></div>${v.label}</div>`).join('')}</div>`;
+
+  const summary=`<div class="summary-grid">
+    <div class="stat-card"><div class="stat-label">Total items</div><div class="stat-value">${s.total}</div><div class="stat-sub">${horizon}-day horizon</div></div>
+    <div class="stat-card"><div class="stat-label">Done</div><div class="stat-value" style="color:var(--green)">${s.done}</div><div class="stat-sub">${s.total?Math.round(s.done/s.total*100):0}%</div></div>
+    <div class="stat-card"><div class="stat-label">In progress</div><div class="stat-value" style="color:var(--blue)">${s.inp}</div></div>
+    <div class="stat-card"><div class="stat-label">At risk</div><div class="stat-value" style="color:var(--red)">${s.atrisk}</div></div>
+    <div class="stat-card"><div class="stat-label">Avg progress</div><div class="stat-value">${s.avgPct}%</div></div>
+    ${s.overdue?`<div class="stat-card"><div class="stat-label">Overdue</div><div class="stat-value" style="color:var(--red-text)">${s.overdue}</div></div>`:''}
+  </div>`;
+
+  const cats=`<div class="cat-grid">${data.map((cat,ci)=>{
+    const vis=cat.tasks.filter(t=>isInH(t.due));
+    const st=catStats(cat.tasks);
+    const isExp=expanded[ci]!==false;
+    const show=isExp?vis:vis.slice(0,4);
+    const hasMore=vis.length>4;
+    const tasks=show.map(t=>{
+      const ri=cat.tasks.indexOf(t);
+      const over=isOver(t.due)&&t.status!=='done';
+      const cfg=STATUS_CFG[t.status];
+      const doneSubs=t.subs.filter(s=>s.done).length;
+      const subPct=t.subs.length?Math.round(doneSubs/t.subs.length*100):null;
+      return `<div class="task-row" onclick="openModal(${ci},${ri})">
+        <div class="task-main">
+          <div class="status-dot" style="background:${cfg.color}"></div>
+          <span class="task-name">${t.name}</span>
+          <div class="task-meta">
+            ${over?'<span class="overdue-badge">overdue</span>':''}
+            <span class="task-date">${fmtDate(t.due)}</span>
+            <span class="pct-badge" style="background:${t.pct>=80?'var(--green-bg)':t.pct>=40?'var(--blue-bg)':'var(--bg-secondary)'};color:${t.pct>=80?'var(--green-text)':t.pct>=40?'var(--blue-text)':'var(--text-secondary)'}">${t.pct}%</span>
+          </div>
+        </div>
+        ${(t.subs.length||t.comments.length)?`<div class="task-indicators">
+          ${t.subs.length?`<span class="indicator"><i class="ti ti-checklist" style="font-size:10px"></i>${doneSubs}/${t.subs.length}</span>`:''}
+          ${t.comments.length?`<span class="indicator" style="margin-left:4px"><i class="ti ti-message" style="font-size:10px"></i>${t.comments.length}</span>`:''}
+          ${t.subs.length?`<div class="sub-prog" style="margin-left:4px"><div class="sub-prog-fill" style="width:${subPct}%;background:${subPct>=80?'var(--green)':'var(--blue)'}"></div></div>`:''}
+        </div>`:''}
+      </div>`;
+    }).join('');
+    return `<div class="cat-card">
+      <div class="cat-header">
+        <div class="cat-title-row">
+          <i class="ti ${cat.icon}" aria-hidden="true" style="font-size:16px;color:var(--blue)"></i>
+          <span class="cat-name">${cat.cat}</span>
+          <span class="cat-count">${st.total} items</span>
+        </div>
+        <div class="cat-progress-wrap">
+          <div class="mini-bar"><div class="mini-bar-fill" style="width:${st.pct}%;background:${st.pct>=80?'var(--green)':st.pct>=40?'var(--blue)':'var(--gray)'}"></div></div>
+          <span class="cat-pct">${st.pct}%</span>
+        </div>
+      </div>
+      <div class="task-list">${tasks}${!vis.length?`<div class="empty-cat">No items in ${horizon}-day horizon</div>`:''}</div>
+      ${hasMore?`<button class="more-btn" onclick="toggleExp(${ci},event)">${isExp?'<i class="ti ti-chevron-up" style="font-size:11px"></i> Show less':'<i class="ti ti-chevron-down" style="font-size:11px"></i> Show '+(vis.length-4)+' more'}</button>`:''}
+      ${addingTask===ci
+        ? `<div class="inline-add-form">
+            <input type="text" id="new-task-name" placeholder="Item name..." onkeydown="if(event.key==='Enter')document.getElementById('new-task-date').focus()">
+            <input type="date" id="new-task-date" value="${fmt(addDays(today,30))}" onkeydown="if(event.key==='Enter')confirmAddTask(${ci})">
+            <div class="inline-add-row">
+              <button class="btn-add-cancel" onclick="cancelAdd()">Cancel</button>
+              <button class="btn-add-confirm" onclick="confirmAddTask(${ci})"><i class="ti ti-plus" style="font-size:12px"></i> Add item</button>
+            </div>
+          </div>`
+        : `<button class="add-btn" onclick="startAdd(${ci},event)"><i class="ti ti-plus" aria-hidden="true" style="font-size:12px"></i> Add item</button>`
+      }
+    </div>`;
+  }).join('')}</div>`;
+
+  let modalHtml='';
+  if(modal){
+    const{ci,ti}=modal;
+    const t=data[ci].tasks[ti];
+    const cat=data[ci];
+    const cfg=STATUS_CFG[t.status];
+    let tabContent='';
+    if(activeTab==='details'){
+      tabContent=`
+        <div class="field-row"><label class="field-label">Task name</label><input type="text" id="m-name" value="${t.name.replace(/"/g,'&quot;')}"></div>
+        <div class="field-row"><label class="field-label">Status</label>
+          <div class="status-picker">${Object.entries(STATUS_CFG).map(([k,v])=>`<div class="status-opt ${t.status===k?'sel':''}" style="${t.status===k?`border-color:${v.color};color:${v.color}`:''}" onclick="pickStatus('${k}')">${v.label}</div>`).join('')}</div>
+        </div>
+        <div class="field-row"><label class="field-label">Progress — <span id="m-pct-lbl">${t.pct}%</span></label>
+          <div class="slider-row"><input type="range" min="0" max="100" step="5" value="${t.pct}" id="m-pct" oninput="document.getElementById('m-pct-lbl').textContent=this.value+'%'"></div>
+        </div>
+        <div class="field-row"><label class="field-label">Target date</label><input type="date" id="m-due" value="${t.due}"></div>
+        <div class="modal-actions">
+          <button class="btn-del" onclick="deleteTask()"><i class="ti ti-trash" style="font-size:13px"></i></button>
+          <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+          <button class="btn-save" onclick="saveModal()"><i class="ti ti-check" style="font-size:13px"></i> Save changes</button>
+        </div>`;
+    } else if(activeTab==='subs'){
+      const doneSubs=t.subs.filter(s=>s.done).length;
+      tabContent=`
+        <div class="sub-summary">${t.subs.length?`${doneSubs} of ${t.subs.length} sub-items done`:'No sub-items yet — add steps below'}</div>
+        <div class="sub-items-list">${t.subs.length?t.subs.map((s,si)=>`<div class="sub-item-row">
+          <input type="checkbox" class="sub-check" ${s.done?'checked':''} onchange="toggleSub(${si})">
+          <span class="sub-item-name ${s.done?'done-sub':''}">${s.text}</span>
+          <button class="sub-del-btn" onclick="deleteSub(${si})">×</button>
+        </div>`).join(''):'<div class="empty-state">No sub-items yet</div>'}</div>
+        <div class="add-sub-row">
+          <input type="text" id="new-sub" placeholder="Type a sub-item and press Enter or click Add..." onkeydown="if(event.key==='Enter')addSub()">
+          <button class="add-sub-btn" onclick="addSub()"><i class="ti ti-plus" style="font-size:12px"></i> Add</button>
+        </div>`;
+    } else {
+      const commentsHtml=t.comments.slice().reverse().map((c,ri)=>{
+        const si=t.comments.length-1-ri;
+        return `<div class="comment-item">
+          <div class="comment-meta"><span class="comment-time"><i class="ti ti-clock" style="font-size:10px;margin-right:2px"></i>${fmtTime(c.ts)}</span>
+          <button class="comment-del" onclick="deleteComment(${si})">×</button></div>
+          <div class="comment-text">${c.text.replace(/\n/g,'<br>')}</div>
+        </div>`;
+      }).join('');
+      tabContent=`
+        <div class="comments-list">${commentsHtml||'<div class="empty-state">No comments yet — add context, blockers, or notes below</div>'}</div>
+        <div class="add-comment-row">
+          <textarea id="new-comment" placeholder="Add a comment, note, or blocker..."></textarea>
+          <button class="post-btn" onclick="addComment()"><i class="ti ti-send" style="font-size:14px"></i> Post</button>
+        </div>`;
+    }
+    modalHtml=`<div class="modal-overlay" onclick="overlayClick(event)">
+      <div class="modal">
+        <div class="modal-header">
+          <div class="modal-title"><i class="ti ${cat.icon}" style="font-size:15px;color:var(--blue)"></i>${cat.cat}</div>
+          <button class="modal-close" onclick="closeModal()">×</button>
+        </div>
+        <div class="task-heading"><div class="status-dot" style="background:${cfg.color};width:9px;height:9px;border-radius:50%"></div>${t.name}</div>
+        <div class="modal-tabs">
+          <button class="m-tab ${activeTab==='details'?'active':''}" onclick="switchTab('details')"><i class="ti ti-edit" style="font-size:12px;margin-right:3px"></i>Details</button>
+          <button class="m-tab ${activeTab==='subs'?'active':''}" onclick="switchTab('subs')"><i class="ti ti-checklist" style="font-size:12px;margin-right:3px"></i>Sub-items${t.subs.length?' ('+t.subs.filter(s=>s.done).length+'/'+t.subs.length+')':''}</button>
+          <button class="m-tab ${activeTab==='comments'?'active':''}" onclick="switchTab('comments')"><i class="ti ti-message" style="font-size:12px;margin-right:3px"></i>Comments${t.comments.length?' ('+t.comments.length+')':''}</button>
+        </div>
+        <div class="modal-body">${tabContent}</div>
+      </div>
+    </div>`;
+  }
+
+  el.innerHTML=topBar+legend+summary+cats+modalHtml;
+}
+
+window.setH=h=>{horizon=h;renderApp();}
+window.toggleExp=(ci,e)=>{e.stopPropagation();expanded[ci]=!(expanded[ci]!==false);renderApp();}
+window.openModal=(ci,ti)=>{modal={ci,ti};activeTab='details';renderApp();}
+window.closeModal=()=>{modal=null;renderApp();}
+window.overlayClick=e=>{if(e.target.classList.contains('modal-overlay'))closeModal();}
+window.switchTab=tab=>{activeTab=tab;renderApp();}
+window.pickStatus=k=>{if(!modal)return;findTask(modal.ci,modal.ti).status=k;renderApp();}
+window.saveModal=()=>{
+  if(!modal)return;
+  const t=findTask(modal.ci,modal.ti);
+  const n=document.getElementById('m-name').value.trim();
+  if(n)t.name=n;
+  t.pct=parseInt(document.getElementById('m-pct').value);
+  const d=document.getElementById('m-due').value;
+  if(d)t.due=d;
+  if(t.pct===100&&t.status!=='done')t.status='done';
+  save();modal=null;renderApp();
+}
+window.deleteTask=()=>{
+  if(!modal)return;
+  if(!confirm('Delete this item? This cannot be undone.'))return;
+  data[modal.ci].tasks.splice(modal.ti,1);
+  save();modal=null;renderApp();
+}
+window.startAdd=(ci,e)=>{e.stopPropagation();addingTask=ci;modal=null;renderApp();setTimeout(()=>{const el=document.getElementById('new-task-name');if(el)el.focus();},50);}
+window.cancelAdd=()=>{addingTask=null;renderApp();}
+window.confirmAddTask=ci=>{
+  const nameEl=document.getElementById('new-task-name');
+  const dateEl=document.getElementById('new-task-date');
+  const name=(nameEl?nameEl.value:'').trim();
+  const due=dateEl?dateEl.value:fmt(addDays(today,30));
+  if(!name)return nameEl&&nameEl.focus();
+  data[ci].tasks.push({id:uid(),name,status:'not-started',pct:0,due:due||fmt(addDays(today,30)),subs:[],comments:[]});
+  addingTask=null;save();renderApp();
+}
+window.addSub=()=>{
+  if(!modal)return;
+  const inp=document.getElementById('new-sub');
+  const text=inp.value.trim();if(!text)return;
+  const t=findTask(modal.ci,modal.ti);
+  t.subs.push({id:uid(),text,done:false});
+  save();renderApp();
+}
+window.toggleSub=si=>{
+  if(!modal)return;
+  const t=findTask(modal.ci,modal.ti);
+  t.subs[si].done=!t.subs[si].done;
+  const donePct=t.subs.length?Math.round(t.subs.filter(s=>s.done).length/t.subs.length*100):t.pct;
+  t.pct=donePct;
+  if(donePct===100)t.status='done';
+  else if(donePct>0&&t.status==='not-started')t.status='in-progress';
+  save();renderApp();
+}
+window.deleteSub=si=>{
+  if(!modal)return;
+  const t=findTask(modal.ci,modal.ti);
+  t.subs.splice(si,1);
+  save();renderApp();
+}
+window.addComment=()=>{
+  if(!modal)return;
+  const ta=document.getElementById('new-comment');
+  const text=ta.value.trim();if(!text)return;
+  findTask(modal.ci,modal.ti).comments.push({id:uid(),text,ts:Date.now()});
+  save();renderApp();
+}
+window.deleteComment=ci2=>{
+  if(!modal)return;
+  findTask(modal.ci,modal.ti).comments.splice(ci2,1);
+  save();renderApp();
+}
+renderApp();
+</script>
+</body>
+</html>
